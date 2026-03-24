@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <title>Dashboards</title>
+
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/dark-mode.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    .graficos-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 2em;
+      padding: 2em 1em;
+    }
+
+    .grafico-card {
+      background: var(--bg-secondary, #fff);
+      border-radius: 8px;
+      padding: 1.5em;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border: 1px solid var(--border-color, #e0e0e0);
+    }
+
+    .grafico-card h3 {
+      margin-top: 0;
+      color: var(--text-primary, #333);
+      text-align: center;
+      margin-bottom: 1em;
+    }
+
+    .grafico-wrapper {
+      position: relative;
+      height: 300px;
+    }
+
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1em;
+      padding: 1em;
+      margin-bottom: 2em;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, rgba(0,0,0,1) 0%, rgba(40,40,40,1) 40%, rgba(0,0,0,1) 100%);
+      color: white;
+      padding: 1.5em;
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card.livre {
+      background: linear-gradient(135deg, rgba(0, 235, 98, 1) 0%, rgb(10, 10, 10) 25%, rgba(0, 0, 0, 1) 100%);
+    }
+
+    .stat-card.reservado {
+      background: linear-gradient(135deg, rgba(241, 196, 15, 1) 0%, rgb(0, 0, 0) 25%, rgba(0, 0, 0, 1) 100%);
+    }
+
+    .stat-card.ocupado {
+      background: linear-gradient(135deg, rgba(224, 26, 4, 1) 0%, rgb(0, 0, 0) 25%, rgba(0, 0, 0, 1) 100%);
+    }
+
+    .stat-card.usado {
+      background: linear-gradient(135deg, rgba(0, 170, 255, 1) 0%, rgb(0, 0, 0) 25%, rgba(0, 0, 0, 1) 100%);
+    }
+
+    .stat-value {
+      font-size: 2.5em;
+      font-weight: bold;
+      margin-bottom: 0.5em;
+    }
+
+    .stat-label {
+      font-size: 0.9em;
+      opacity: 0.9;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .grafico-card {
+        background: #2a2a2a;
+        border-color: #444;
+      }
+
+      .grafico-card h3 {
+        color: #e0e0e0;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <header>
+
+    <div class="twelve">
+
+      <h1>DASHBOARDS</h1>
+
+      <div class="versao">
+        <img src="https://www.grupoexceler.com/wp-content/uploads/2025/11/conectel.webp">
+      </div>
+
+    </div>
+
+    <div class="novo-pesquisa">
+
+      <div style="flex-direction: row; display: flex; padding: 1em;">
+        <button onclick="window.location.href='tab.html'" class="btn-12 btn-10">
+          <span>Voltar</span>
+        </button>
+      </div>
+
+    </div>
+
+  </header>
+
+  <main>
+    <div class="stats-container">
+      <div class="stat-card livre">
+        <div class="stat-value" id="countLivre">0</div>
+        <div class="stat-label">Números Livres</div>
+      </div>
+      <div class="stat-card reservado">
+        <div class="stat-value" id="countReservado">0</div>
+        <div class="stat-label">Números Reservados</div>
+      </div>
+      <div class="stat-card ocupado">
+        <div class="stat-value" id="countOcupado">0</div>
+        <div class="stat-label">Números Ocupados</div>
+      </div>
+      <div class="stat-card usado">
+        <div class="stat-value" id="countTotal">0</div>
+        <div class="stat-label">Total de Números</div>
+      </div>
+    </div>
+
+    <div class="graficos-container">
+      <div class="grafico-card">
+        <h3>Distribuição de Status</h3>
+        <div class="grafico-wrapper">
+          <canvas id="graficoStatus"></canvas>
+        </div>
+      </div>
+
+      <div class="grafico-card">
+        <h3>Números por Operadora</h3>
+        <div class="grafico-wrapper">
+          <canvas id="graficoOperadora"></canvas>
+        </div>
+      </div>
+
+      <div class="grafico-card">
+        <h3>Status de Números Utilizados</h3>
+        <div class="grafico-wrapper">
+          <canvas id="graficoUsados"></canvas>
+        </div>
+      </div>
+
+      <div class="grafico-card">
+        <h3>Distribuição por Responsável</h3>
+        <div class="grafico-wrapper">
+          <canvas id="graficoResponsavel"></canvas>
+        </div>
+      </div>
+
+      <div class="grafico-card">
+        <h3>Números por Cidade</h3>
+        <div class="grafico-wrapper">
+          <canvas id="graficoCidade"></canvas>
+        </div>
+      </div>
+
+      <div class="grafico-card">
+        <h3>Status por Operadora</h3>
+        <div class="grafico-wrapper">
+          <canvas id="graficoStatusOperadora"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="./js/supabase.js"></script>
+  <script src="./js/dark-mode.js"></script>
+  <script>
+    let chartStatus = null;
+    let chartOperadora = null;
+    let chartUsados = null;
+    let chartResponsavel = null;
+    let chartCidade = null;
+    let chartStatusOperadora = null;
+
+    function mapEmpresa(row) {
+      return {
+        id: row.id,
+        ddd: row.ddd || "",
+        cidade: row.cidade || "",
+        operadora: row.operadora || "",
+        number: row.number || "",
+        status: row.status || "livre",
+        dataAlteracao: row.data_alteracao || ""
+      };
+    }
+
+    function mapUsado(row) {
+      return {
+        id: row.id,
+        ddd: row.ddd || "",
+        cidade: row.cidade || "",
+        operadora: row.operadora || "",
+        number: row.number || "",
+        responsavel: row.responsavel || "",
+        empresa: row.empresa || "",
+        ativo: row.ativo || "ativado",
+        observacao: row.observacao || "",
+        dataAlteracao: row.data_alteracao || ""
+      };
+    }
+
+    function toDbEmpresa(item) {
+      return {
+        ddd: item.ddd || "",
+        cidade: item.cidade || "",
+        operadora: item.operadora || "",
+        number: item.number || "",
+        status: item.status || "livre",
+        responsavel: item.responsavel || null,
+        empresa: item.empresa || null,
+        ativo: item.ativo || null,
+        observacao: item.observacao || null,
+        data_alteracao: item.dataAlteracao || ""
+      };
+    }
+
+    function toDbUsado(item) {
+      return {
+        ddd: item.ddd || "",
+        cidade: item.cidade || "",
+        operadora: item.operadora || "",
+        number: item.number || "",
+        responsavel: item.responsavel || null,
+        empresa: item.empresa || null,
+        ativo: item.ativo || "ativado",
+        observacao: item.observacao || null,
+        data_alteracao: item.dataAlteracao || ""
+      };
+    }
+
+    async function carregarDados() {
+      const empresas = (await window.appDb.list("empresas", { order: "id.asc" })).map(mapEmpresa);
+      const usados = (await window.appDb.list("usados", { order: "id.asc" })).map(mapUsado);
+
+      console.log("Empresas:", empresas);
+      console.log("Usados:", usados);
+
+      // Contar status em empresas
+      let livre = 0;
+      let reservado = 0;
+      let ocupado = 0;
+
+      empresas.forEach(emp => {
+        if (emp.status === "livre") livre++;
+        if (emp.status === "reservado") reservado++;
+        if (emp.status === "ocupado") ocupado++;
+      });
+
+  const azul1 = "#1E3A8A"; // azul escuro
+  const azul2 = "#2563EB"; // azul médio
+  const azul3 = "#3B82F6"; // azul padrão
+  const azul4 = "#60A5FA"; // azul claro
+  const azul5 = "#93C5FD"; // azul bem claro
+
+      // Números utilizados (do tab2) - todos são considerados "usados"
+      const totalUsados = usados.length;
+
+      // Contar status em usados (ativados vs desativados)
+      let ativado = 0;
+      let desativado = 0;
+
+      usados.forEach(u => {
+        if (u.ativo === "ativado") ativado++;
+        if (u.ativo === "desativado") desativado++;
+      });
+
+      // Total geral de números (tab + tab2)
+      const totalGeral = empresas.length + usados.length;
+
+      // Atualizar cards
+      document.getElementById("countLivre").textContent = livre;
+      document.getElementById("countReservado").textContent = reservado;
+      document.getElementById("countOcupado").textContent = ocupado + totalUsados;
+      document.getElementById("countTotal").textContent = totalGeral;
+
+      // Gráfico 1: Status (considerando números usados como ocupados)
+      renderGraficoStatus(livre, reservado, ocupado + totalUsados);
+
+      // Gráfico 2: Operadora (todas as empresas)
+      renderGraficoOperadora(empresas, usados);
+
+      // Gráfico 3: Usados (ativados vs desativados)
+      renderGraficoUsados(ativado, desativado);
+
+      // Gráfico 5: Responsável
+      renderGraficoResponsavel(usados);
+
+      // Gráfico 6: Cidade
+      renderGraficoCidade(empresas, usados);
+
+      // Gráfico 7: Status por Operadora
+      renderGraficoStatusOperadora(empresas, usados);
+    }
+
+    function renderGraficoStatus(livre, reservado, ocupado) {
+      const canvasElement = document.getElementById("graficoStatus");
+      if (!canvasElement) {
+        console.error("Canvas graficoStatus não encontrado");
+        return;
+      }
+
+      const ctx = canvasElement.getContext("2d");
+
+      if (chartStatus) chartStatus.destroy();
+
+      chartStatus = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: ["Livres", "Reservados", "Ocupados"],
+          datasets: [
+            {
+              data: [livre, reservado, ocupado],
+              backgroundColor: ["#93C5FD", "#3B82F6", "#1E3A8A"],
+              borderColor: ["#93C5FD", "#3B82F6", "#1E3A8A"],
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom"
+            }
+          }
+        }
+      });
+    }
+
+    function renderGraficoOperadora(empresas, usados) {
+      const operadoras = {};
+
+      function normalizarOperadora(operadora) {
+        if (!operadora) return null;
+
+        const valor = operadora.trim().toLowerCase();
+
+        if (valor === "tip") return "TIP";
+        if (valor === "algar") return "Algar";
+        if (valor === "conectel") return "Conectel";
+
+        return operadora.trim();
+      }
+
+      empresas.forEach(emp => {
+        const operadora = normalizarOperadora(emp.operadora);
+        if (!operadora) return;
+        operadoras[operadora] = (operadoras[operadora] || 0) + 1;
+      });
+
+      usados.forEach(uso => {
+        const operadora = normalizarOperadora(uso.operadora);
+        if (!operadora) return;
+        operadoras[operadora] = (operadoras[operadora] || 0) + 1;
+      });
+
+      const labels = Object.keys(operadoras);
+      const dados = Object.values(operadoras);
+
+      console.log("Operadoras:", operadoras, "Labels:", labels, "Dados:", dados);
+
+      const canvasElement = document.getElementById("graficoOperadora");
+      if (!canvasElement) {
+        console.error("Canvas graficoOperadora não encontrado");
+        return;
+      }
+
+      const ctx = canvasElement.getContext("2d");
+
+      if (chartOperadora) chartOperadora.destroy();
+
+      chartOperadora = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels.length > 0 ? labels : ["Sem dados"],
+          datasets: [
+            {
+              label: "Quantidade",
+              data: dados.length > 0 ? dados : [0],
+              backgroundColor: ["#1E3A8A", "#3B82F6", "#93C5FD"],
+              borderColor: ["#1E3A8A", "#3B82F6", "93C5FD"],
+              borderWidth: 1
+            }
+          ]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true
+            }
+          }
+        }
+      });
+    }
+
+    function renderGraficoUsados(ativado, desativado) {
+      const canvasElement = document.getElementById("graficoUsados");
+      if (!canvasElement) {
+        console.error("Canvas graficoUsados não encontrado");
+        return;
+      }
+
+      const ctx = canvasElement.getContext("2d");
+
+      if (chartUsados) chartUsados.destroy();
+
+      chartUsados = new Chart(ctx, {
+        type: "pie",
+        data: {
+          labels: ["Ativados", "Desativados"],
+          datasets: [
+            {
+              data: [ativado, desativado],
+              backgroundColor: ["#1E3A8A", "#60A5FA"],
+              borderColor: ["#1E3A8A", "#60A5FA"],
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom"
+            }
+          }
+        }
+      });
+    }
+
+    function renderGraficoResponsavel(usados) {
+      const responsaveis = {};
+
+      usados.forEach(u => {
+        if (u.responsavel) {
+          responsaveis[u.responsavel] = (responsaveis[u.responsavel] || 0) + 1;
+        }
+      });
+
+      const labels = Object.keys(responsaveis);
+      const dados = Object.values(responsaveis);
+
+      console.log("Responsáveis:", responsaveis, "Labels:", labels, "Dados:", dados);
+
+      const canvasElement = document.getElementById("graficoResponsavel");
+      if (!canvasElement) {
+        console.error("Canvas graficoResponsavel não encontrado");
+        return;
+      }
+
+      const ctx = canvasElement.getContext("2d");
+
+      if (chartResponsavel) chartResponsavel.destroy();
+
+      if (labels.length === 0) {
+        chartResponsavel = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: ["Sem dados"],
+            datasets: [
+              {
+                label: "Números Atribuídos",
+                data: [0],
+                backgroundColor: "#f093fb"
+              }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            }
+          }
+        });
+        return;
+      }
+
+      chartResponsavel = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: "Números Atribuídos",
+              data: dados,
+              backgroundColor: "#60A5FA",
+              borderColor: "#d967d4",
+              borderWidth: 1
+            }
+          ]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderGraficoCidade(empresas, usados) {
+      const cidades = {};
+
+      empresas.forEach(emp => {
+        if (emp.cidade) {
+          cidades[emp.cidade] = (cidades[emp.cidade] || 0) + 1;
+        }
+      });
+
+      usados.forEach(u => {
+        if (u.cidade) {
+          cidades[u.cidade] = (cidades[u.cidade] || 0) + 1;
+        }
+      });
+
+      // Top 10 cidades
+      const top10 = Object.entries(cidades)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10);
+
+      const labels = top10.map(item => item[0]);
+      const dados = top10.map(item => item[1]);
+
+      console.log("Cidades:", cidades, "Top 10:", labels, dados);
+
+      const canvasElement = document.getElementById("graficoCidade");
+      if (!canvasElement) {
+        console.error("Canvas graficoCidade não encontrado");
+        return;
+      }
+
+      const ctx = canvasElement.getContext("2d");
+
+      if (chartCidade) chartCidade.destroy();
+
+      if (labels.length === 0) {
+        chartCidade = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: ["Sem dados"],
+            datasets: [
+              {
+                label: "Quantidade",
+                data: [0],
+                backgroundColor: "#1E3A8A"
+              }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false
+          }
+        });
+        return;
+      }
+
+      chartCidade = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: "Quantidade",
+              data: dados,
+              backgroundColor: "#1E3A8A",
+              borderColor: "#0d7465",
+              borderWidth: 1
+            }
+          ]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderGraficoStatusOperadora(empresas, usados) {
+      const statusOperadora = {
+        TIP: { livre: 0, reservado: 0, ocupado: 0 },
+        Algar: { livre: 0, reservado: 0, ocupado: 0 },
+        Conectel: { livre: 0, reservado: 0, ocupado: 0 }
+      };
+
+      function normalizarOperadora(operadora) {
+        if (!operadora) return null;
+
+        const valor = operadora.trim().toLowerCase();
+
+        if (valor === "tip") return "TIP";
+        if (valor === "algar") return "Algar";
+        if (valor === "conectel") return "Conectel";
+
+        return null;
+      }
+
+      empresas.forEach(emp => {
+        const operadora = normalizarOperadora(emp.operadora);
+
+        if (operadora) {
+          if (emp.status === "livre") statusOperadora[operadora].livre++;
+          if (emp.status === "reservado") statusOperadora[operadora].reservado++;
+          if (emp.status === "ocupado") statusOperadora[operadora].ocupado++;
+        }
+      });
+
+      usados.forEach(uso => {
+        const operadora = normalizarOperadora(uso.operadora);
+
+        if (operadora) {
+          statusOperadora[operadora].ocupado++;
+        }
+      });
+
+      console.log("Status por Operadora:", statusOperadora);
+
+      const canvasElement = document.getElementById("graficoStatusOperadora");
+      if (!canvasElement) {
+        console.error("Canvas graficoStatusOperadora não encontrado");
+        return;
+      }
+
+      const ctx = canvasElement.getContext("2d");
+
+      if (chartStatusOperadora) chartStatusOperadora.destroy();
+
+      chartStatusOperadora = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: Object.keys(statusOperadora),
+          datasets: [
+            {
+              label: "Livres",
+              data: Object.values(statusOperadora).map(s => s.livre),
+              backgroundColor: "#1E3A8A",
+              borderColor: "#0d9b5f",
+              borderWidth: 1
+            },
+            {
+              label: "Reservados",
+              data: Object.values(statusOperadora).map(s => s.reservado),
+              backgroundColor: "#3B82F6",
+              borderColor: "#3B82F6 ",
+              borderWidth: 1
+            },
+            {
+              label: "Ocupados",
+              data: Object.values(statusOperadora).map(s => s.ocupado),
+              backgroundColor: "#93C5FD",
+              borderColor: "#93C5FD",
+              borderWidth: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: "bottom"
+            }
+          },
+          scales: {
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            },
+            x: {
+              stacked: true
+            }
+          }
+        }
+      });
+    }
+
+    // Carregar dados ao inicializar
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        await carregarDados();
+
+        // Recarregar a cada 5 segundos para manter atualizado
+        setInterval(carregarDados, 60000);
+      } catch (error) {
+        console.error(error);
+      }
+    });
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Numeros Utilizados</title>
+<link rel="stylesheet" href="./css/tab2.css">
+<link rel="stylesheet" href="./css/dark-mode.css">
+</head>
+<body>
+
+<header>
+<div class="twelve">
+<h1>Numeros Usados</h1>
+<div class="versao">
+<img src="https://www.grupoexceler.com/wp-content/uploads/2025/11/conectel.webp">
+</div>
+</div>
+
+<div class="novo-pesquisa">
+<button onclick="window.location.href='tab.html'" class="btn-12 btn-10">
+<span>Voltar</span>
+</button>
+<button onclick="window.location.href='dashboards.html'" class="btn-12 btn-10">
+<span>Dashboards</span>
+</button>
+
+<div class="input-container">
+<input id="pesquisaUsados" class="input-field" type="text" placeholder="Pesquisar..."/>
+<label class="input-label">Pesquisar</label>
+<span class="input-highlight"></span>
+</div>
+</div>
+</header>
+
+<div class="cabe">
+
+<button id="exportarExcel" class="btn-exportar">Exportar CSV</button>
+<button id="btnExcluirTodosUsados" class="btn-exportar">Excluir Todos</button>
+
+<div class="confil">
+
+<div class="dashboard-usados">
+<div class="card-status">
+Ativados: <span id="countAtivado" class="card">0</span>
+</div>
+
+<div class="card-status card2">
+Desativados: <span id="countDesativado" class="card">0</span>
+</div>
+</div>
+
+<div class="filtros-operadora">
+<button class="operadora-btn" data-op="todas">Todas</button>
+<button class="operadora-btn" data-op="TIP">TIP</button>
+<button class="operadora-btn" data-op="Algar">Algar</button>
+<button class="operadora-btn" data-op="Conectel">Conectel</button>
+</div>
+</div>
+
+<div class="drop_box" id="dropBox">
+<label class="upload-btn">
+Escolher arquivo
+<input type="file" id="importarPlanilha" accept=".csv">
+</label>
+<p>ou arraste a planilha aqui</p>
+</div>
+
+<span id="nomeArquivo"></span>
+
+</div>
+
+<main>
+
+<div id="bulkBarUsados" class="bulk-bar hidden">
+  <span id="bulkInfoUsados">0 selecionados</span>
+  <select id="bulkOperadoraUsados">
+    <option value="">Alterar operadora</option>
+    <option value="TIP">TIP</option>
+    <option value="Algar">Algar</option>
+    <option value="Conectel">Conectel</option>
+  </select>
+  <select id="bulkStatusUsados">
+    <option value="">Alterar status</option>
+    <option value="ativado">Ativado</option>
+    <option value="desativado">Desativado</option>
+  </select>
+  <button id="btnAplicarEdicaoUsados" class="btn-exportar">Aplicar</button>
+  <button id="btnExcluirSelecionadosUsados" class="btn-exportar">Excluir Selecionados</button>
+  <button id="btnLimparSelecaoUsados" class="btn-exportar">Limpar Selecao</button>
+</div>
+
+<table class="usados-table">
+<thead>
+<tr>
+<th><input type="checkbox" id="selecionarTodosUsados"></th>
+<th>ID</th>
+<th class="ordenar" data-col="ddd" style="cursor: pointer;">DDD</th>
+<th>Cidade</th>
+<th class="ordenar" data-col="operadora" style="cursor: pointer;">Operadora Parceira</th>
+<th class="ordenar" data-col="number" style="cursor: pointer;">Numero</th>
+<th class="ordenar" data-col="dataAlteracao" style="cursor: pointer;">Ultima Alteracao</th>
+<th>Responsavel</th>
+<th>Empresa</th>
+<th>Status</th>
+<th>Observacao</th>
+<th>Historico</th>
+<th>Excluir</th>
+</tr>
+</thead>
+<tbody id="usadosTable"></tbody>
+</table>
+
+<div class="paginacao">
+<button id="prevPage" class="pro">Anterior</button>
+<span id="paginaInfo"></span>
+<button id="nextPage" class="pro">Proxima</button>
+</div>
+
+</main>
+
+<div id="modalVisualizarObservacao" class="hidden">
+  <div class="modal-content">
+    <h2>Observacao</h2>
+    <div id="modoVisualizacao" style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 15px 0; min-height: 100px; max-height: 300px; overflow-y: auto;">
+      <p id="textoObservacao" style="margin: 0; white-space: pre-wrap; word-wrap: break-word;"></p>
+    </div>
+    <div id="modoEdicao" style="display: none; margin: 15px 0;">
+      <textarea id="observacaoEditar" class="input-field" style="min-height: 100px; padding: 10px; font-family: Arial, sans-serif; width: 100%; border: 1px solid #ccc; border-radius: 4px;"></textarea>
+    </div>
+    <div class="modal-buttons">
+      <button type="button" id="btnFecharVisualizacao" class="btn-12">
+        <span>Fechar</span>
+      </button>
+      <button type="button" id="btnEditarObservacao" class="btn-12" style="display: none;">
+        <span>Editar</span>
+      </button>
+      <button type="button" id="btnSalvarObservacao" class="btn-12" style="display: none;">
+        <span>Salvar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="modalObservacao" class="hidden">
+  <div class="modal-content">
+    <h2>Motivo da Desativacao</h2>
+    <form id="formObservacao">
+      <div class="input-container">
+        <textarea id="observacao" class="input-field" placeholder="Digite o motivo da desativacao..." style="min-height: 100px; padding: 10px; font-family: Arial, sans-serif;" required></textarea>
+        <label class="input-label">Observacao</label>
+        <span class="input-highlight"></span>
+      </div>
+      <div class="modal-buttons">
+        <button type="button" id="btnFecharObservacao" class="btn-12">
+          <span>Cancelar</span>
+        </button>
+        <button type="submit" class="btn-12">
+          <span>Confirmar</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modalHistoricoUsado" class="hidden">
+  <div class="modal-content">
+    <h2>Historico do Numero</h2>
+    <div id="historicoUsadoLista" class="history-list"></div>
+    <div class="modal-buttons">
+      <button type="button" id="btnFecharHistoricoUsado" class="btn-12">
+        <span>Fechar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="./js/supabase.js"></script>
+<script src="./js/app-utils.js"></script>
+<script src="./js/tab2.js"></script>
+<script src="./js/dark-mode.js"></script>
+</body>
+</html>
